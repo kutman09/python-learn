@@ -83,7 +83,11 @@ export const LessonViewer: React.FC<Props> = ({ lesson }) => {
     if (currentIndex < lesson.topics.length - 1) {
       return { type: 'theory', topicIndex: currentIndex + 1, exIndex: 0 };
     }
-    return { type: 'test', topicIndex: 0, exIndex: 0 };
+    if (lesson.test.length > 0) {
+      return { type: 'test', topicIndex: 0, exIndex: 0 };
+    }
+    setCompleted(true);
+    return { type: 'results', topicIndex: 0, exIndex: 0 };
   };
 
   const handleBack = () => {
@@ -116,11 +120,13 @@ export const LessonViewer: React.FC<Props> = ({ lesson }) => {
   useEffect(() => {
     if (completed) {
       const score = calculateScore(scoreData);
-      setFinalScore(score);
+      const isWalkthrough = lesson.topics.every(t => t.guidedPractice.length === 0 && t.freePractice.length === 0) && lesson.test.length === 0;
+      const finalVal = isWalkthrough ? 100 : score;
+      setFinalScore(finalVal);
       saveProgress({
         slug: lesson.slug,
         completedAt: new Date().toISOString(),
-        score,
+        score: finalVal,
         details: scoreData
       });
     }
