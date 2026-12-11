@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>Java с нуля — теория и практика</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f5f0;
+      --ink: #162a32;
+      --muted: #546568;
+      --blue: #17657c;
+      --orange: #b74225;
+      --line: #dedfd7;
+      --console: #14272f;
+      --mono: Consolas, "Liberation Mono", monospace;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    a { color: inherit; }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid #ec9b62; outline-offset: 4px; }
+    [id] { scroll-margin-top: 24px; }
+    .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+    .top { border-bottom: 1px solid var(--line); }
+    .top .wrap, .footer { display: flex; align-items: center; justify-content: space-between; }
+    .top .wrap { min-height: 67px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; }
+    .brand-mark {
+      display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px;
+      background: var(--blue); color: white; font: 700 16px var(--mono);
+    }
+    nav { display: flex; gap: 24px; color: var(--muted); font-size: 14px; }
+    nav a { text-decoration: none; }
+    nav a:hover { color: var(--orange); }
+
+    .hero {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(30px, 6vw, 82px);
+      align-items: center; padding-block: clamp(50px, 7vw, 94px);
+    }
+    h1, h2, h3, p, pre { margin: 0; }
+    h1 { font-size: clamp(57px, 8.5vw, 112px); line-height: .97; letter-spacing: -.075em; }
+    h1 span { color: var(--orange); }
+    h2 { font-size: clamp(30px, 4.1vw, 48px); line-height: 1.08; letter-spacing: -.045em; }
+    .hero p { margin-top: 22px; max-width: 450px; color: var(--muted); font-size: clamp(17px, 2vw, 20px); line-height: 1.55; }
+    .primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 11px;
+      padding: 12px 17px; border: 1px solid transparent; border-radius: 8px;
+      color: white; background: var(--orange); font-weight: 700; text-decoration: none;
+    }
+    .primary:hover { background: #96341c; }
+    .hero .primary { margin-top: 25px; }
+    .hero-code {
+      min-width: 0; border: 1px solid #2a444d; border-radius: 15px; overflow: hidden;
+      color: #edf4f2; background: var(--console); box-shadow: 0 18px 45px #182b3220;
+    }
+    .code-bar {
+      display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+      border-bottom: 1px solid #34505b; color: #d3e0e1; font: 13px var(--mono);
+    }
+    .file-icon { color: #ff9b73; }
+    .hero-code pre { padding: 23px 18px; overflow-x: auto; font: clamp(11px, 1.35vw, 15px)/1.8 var(--mono); }
+    .keyword { color: #ff9d77; }
+    .method { color: #87d2e1; }
+    .string { color: #d9eaa9; }
+    .hero-output {
+      padding: 13px 18px; border-top: 1px solid #34505b; background: #192e37;
+      color: #d9eaa9; font: 14px var(--mono);
+    }
+    .hero-output span { margin-right: 10px; color: #90a9af; }
+
+    .theory { padding-bottom: clamp(54px, 7vw, 86px); }
+    .theory h2 { margin-bottom: 22px; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .card { padding: 21px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; }
+    .card > code {
+      display: inline-block; padding: 4px 8px; border-radius: 5px; background: #e6eff0;
+      color: #11546b; font: 700 13px var(--mono);
+    }
+    .card h3 { margin-top: 11px; font-size: 19px; }
+    .card p { margin-top: 7px; color: var(--muted); font-size: 15px; line-height: 1.55; }
+    .card p code, .task code { font-family: var(--mono); color: #134e61; }
+
+    .practice { padding-block: clamp(38px, 5.5vw, 68px); background: #eaf0ef; border-block: 1px solid #d8e1df; }
+    .practice h2 { margin-bottom: 10px; }
+    .intro, .runner-note { color: var(--muted); line-height: 1.55; }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 21px; }
+    .example {
+      padding: 8px 13px; border: 1px solid #c2d2d2; border-radius: 7px;
+      background: #f7faf9; color: var(--ink); font-size: 14px; font-weight: 650;
+    }
+    .example:hover { border-color: var(--blue); }
+    .example[aria-pressed="true"] { color: white; border-color: var(--blue); background: var(--blue); }
+    .task { margin: 11px 0 16px; line-height: 1.55; }
+    .laboratory {
+      display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      overflow: hidden; border: 1px solid #34505b; border-radius: 13px; background: var(--console); color: #edf4f2;
+    }
+    .editor { min-width: 0; }
+    .entry { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); }
+    .gutter { height: 230px; overflow: hidden; padding: 14px 10px 14px 0; text-align: right; color: #91a9b2; font: 14px/24px var(--mono); user-select: none; }
+    textarea {
+      display: block; width: 100%; height: 230px; padding: 14px 12px 14px 0;
+      border: 0; resize: none; background: transparent; color: #f5f9f8; caret-color: #ff9d77;
+      font: 14px/24px var(--mono); tab-size: 4;
+    }
+    textarea::placeholder { color: #8da5ae; opacity: 1; }
+    textarea:focus-visible { outline-offset: -3px; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 12px 14px; border-top: 1px solid #34505b; }
+    .actions .primary { padding: 8px 13px; }
+    .clear { border: 0; border-radius: 4px; padding: 5px 3px; color: #d2dee0; background: transparent; }
+    .clear:hover { color: white; }
+    .console { min-width: 0; border-left: 1px solid #34505b; background: #192e37; }
+    .output { padding: 15px 18px; font: 14px/1.6 var(--mono); color: #d9eaa9; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .output[data-state="idle"] { color: #a8bcc2; }
+    .output[data-state="error"] { color: #ffb39d; }
+    .runner-note { margin-top: 12px; font-size: 13px; }
+    .footer { min-height: 72px; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 760px) {
+      .wrap { width: calc(100% - 40px); }
+      .hero { grid-template-columns: 1fr; }
+      .hero-code { max-width: 530px; }
+      .hero-code pre { font-size: clamp(11px, 3vw, 14px); }
+      .cards, .laboratory { grid-template-columns: 1fr; }
+      .console { border-left: 0; border-top: 1px solid #34505b; min-height: 119px; }
+    }
+    @media (max-width: 380px) {
+      .wrap { width: calc(100% - 32px); }
+      nav { gap: 12px; }
+      .brand { gap: 6px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top" id="top">
+    <div class="wrap">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">J</span> Java с нуля</a>
+      <nav aria-label="Разделы урока">
+        <a href="#theory">Теория</a>
+        <a href="#practice">Практика</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero" aria-labelledby="title">
+      <div>
+        <h1 id="title">Java<span>.</span></h1>
+        <p>Java — язык программирования. На нём пишут, например, серверные программы и приложения для Android. Начни с программы, которая выводит текст.</p>
+        <a class="primary" href="#practice">Попробовать код <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-code" aria-label="Пример программы на Java">
+        <div class="code-bar"><span class="file-icon" aria-hidden="true">{ }</span> Main.java</div>
+        <pre><code><span class="keyword">public class</span> Main {
+  <span class="keyword">public static void</span> <span class="method">main</span>(String[] args) {
+    System.out.<span class="method">println</span>(<span class="string">"Привет, Java!"</span>);
+  }
+}</code></pre>
+        <div class="hero-output" aria-label="Вывод программы"><span aria-hidden="true">›</span>Привет, Java!</div>
+      </div>
+    </section>
+
+    <section class="wrap theory" id="theory" aria-labelledby="theory-title">
+      <h2 id="theory-title">Три вещи для старта</h2>
+      <div class="cards">
+        <article class="card">
+          <code>main</code>
+          <h3>Запуск программы</h3>
+          <p>В этом примере Java начинает выполнять код с метода <code>main</code>. Он находится внутри класса <code>Main</code>.</p>
+        </article>
+        <article class="card">
+          <code>System.out.println()</code>
+          <h3>Вывод в консоль</h3>
+          <p>В скобках укажи, что вывести. Текст пиши в двойных кавычках, например <code>"Привет"</code>. В конце команды поставь <code>;</code>.</p>
+        </article>
+        <article class="card">
+          <code>int / String</code>
+          <h3>Переменные</h3>
+          <p>Переменная хранит значение. <code>int</code> — тип для целых чисел, <code>String</code> — для текста. Например, <code>int age = 18;</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="practice" id="practice" aria-labelledby="practice-title">
+      <div class="wrap">
+        <h2 id="practice-title">Напиши свой код</h2>
+        <p class="intro">Перепечатай бледный пример в поле, затем нажми «Запустить».</p>
+        <div class="examples" role="group" aria-label="Задания">
+          <button type="button" class="example" data-example="hello" aria-pressed="true">Приветствие</button>
+          <button type="button" class="example" data-example="math" aria-pressed="false">Сложение</button>
+          <button type="button" class="example" data-example="name" aria-pressed="false">Имя</button>
+        </div>
+        <p class="task" id="task" aria-live="polite">Выведи «Привет, Java!». Затем попробуй вывести другую фразу.</p>
+        <div class="laboratory">
+          <div class="editor">
+            <label class="code-bar" for="java-code"><span class="file-icon" aria-hidden="true">{ }</span> Редактор Java</label>
+            <div class="entry">
+              <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+              <textarea id="java-code" aria-describedby="task runner-note" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" maxlength="8000"></textarea>
+            </div>
+            <div class="actions">
+              <button type="button" class="primary" id="run"><span aria-hidden="true">▶</span> Запустить</button>
+              <button type="button" class="clear" id="clear">Очистить</button>
+            </div>
+          </div>
+          <div class="console" aria-labelledby="output-title">
+            <div class="code-bar" id="output-title"><span class="file-icon" aria-hidden="true">›_</span> Результат</div>
+            <pre class="output" id="output" role="status" data-state="idle">Здесь появится вывод программы.</pre>
+          </div>
+        </div>
+        <p class="runner-note" id="runner-note">Учебный запуск в браузере поддерживает <code>int</code>, <code>String</code>, арифметику и <code>System.out.println</code>. Можно вводить команды отдельно или внутри <code>main</code>.</p>
+        <noscript><p class="runner-note">Для запуска кода включи JavaScript в браузере.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Java с нуля</span>
+    <a href="#top">Наверх ↑</a>
+  </footer>
+
+  <script>
+    const examples = {
+      hello: {
+        code: 'System.out.println("Привет, Java!");',
+        task: 'Выведи «Привет, Java!». Затем попробуй вывести другую фразу.'
+      },
+      math: {
+        code: 'int a = 7;\nint b = 5;\nSystem.out.println(a + b);',
+        task: 'Выведи сумму двух чисел. Затем замени числа и посмотри, как изменится результат.'
+      },
+      name: {
+        code: 'String name = "Аня";\nSystem.out.println("Привет, " + name + "!");',
+        task: 'Сохрани имя в переменной и выведи приветствие. Подставь своё имя.'
+      }
+    };
+
+    function tokenize(source) {
+      const pattern = /\s+|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\r\n]|\\[^\r\n])*"|[\p{L}_$][\p{L}\p{N}_$]*|\d+|\+\+|--|[+*\/%=().;{}\[\]-]/uy;
+      const tokens = [];
+      let line = 1;
+      let offset = 0;
+      while (offset < source.length) {
+        pattern.lastIndex = offset;
+        const match = pattern.exec(source);
+        if (!match) {
+          const message = source[offset] === '"' ? 'Закрой строку двойной кавычкой.' : `Неизвестный символ «${source[offset]}».`;
+          throw new Error(`Строка ${line}. ${message}`);
+        }
+        const value = match[0];
+        if (!/^\s|^\/\/|^\/\*/.test(value)) tokens.push({ value, line });
+        line += (value.match(/\r\n|\r|\n/g) || []).length;
+        offset = pattern.lastIndex;
+      }
+      tokens.push({ value: '', line });
+      return tokens;
+    }
+
+    function runJava(source) {
+      const tokens = tokenize(source);
+      const variables = new Map();
+      const lines = [];
+      const reserved = new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null _'.split(' '));
+      const escapes = { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', '"': '"', "'": "'", '\\': '\\' };
+      let position = 0;
+
+      function fail(message, token = tokens[position]) {
+        throw new Error(`Строка ${token.line}. ${message}`);
+      }
+
+      function take(value) {
+        if (tokens[position].value !== value) return false;
+        position++;
+        return true;
+      }
+
+      function expect(value) {
+        if (!take(value)) fail(`Ожидается «${value}».`);
+      }
+
+      function identifier() {
+        const name = tokens[position].value;
+        if (!/^[\p{L}_$]/u.test(name) || reserved.has(name)) fail('Ожидается имя переменной.');
+        position++;
+        return name;
+      }
+
+      function operand() {
+        const token = tokens[position];
+        if (take('(')) {
+          const value = expression();
+          expect(')');
+          return value;
+        }
+        if (take('-') || take('+')) {
+          if (token.value === '-' && take('2147483648')) return -2147483648;
+          const value = operand();
+          if (typeof value !== 'number') fail('Перед этим знаком должно быть число.', token);
+          return token.value === '-' ? -value | 0 : value;
+        }
+        if (token.value.startsWith('"')) {
+          position++;
+          return token.value.slice(1, -1).replace(/\\(.)/g, (_, escape) => {
+            if (!Object.hasOwn(escapes, escape)) fail('Неизвестная последовательность после обратной косой черты.', token);
+            return escapes[escape];
+          });
+        }
+        if (/^\d+$/.test(token.value)) {
+          const digits = token.value;
+          const octal = digits.length > 1 && digits.startsWith('0');
+          if (octal && /[89]/.test(digits)) fail('В числе с начальным нулём нельзя использовать 8 или 9.', token);
+          const value = Number(octal ? `0o${digits}` : digits);
+          if (value > 2147483647) fail('Это число слишком большое для int.', token);
+          position++;
+          return value;
+        }
+        if (variables.has(token.value)) {
+          position++;
+          return variables.get(token.value).value;
+        }
+        if (/^[\p{L}_$]/u.test(token.value)) fail(`Неизвестная переменная «${token.value}».`, token);
+        fail('Ожидается число, текст или переменная.', token);
+      }
+
+      function arithmetic(left, right, operator) {
+        if (operator.value === '+' && (typeof left === 'string' || typeof right === 'string')) return String(left) + String(right);
+        if (typeof left !== 'number' || typeof right !== 'number') fail('Для этой операции нужны два числа.', operator);
+        switch (operator.value) {
+          case '+': return (left + right) | 0;
+          case '-': return (left - right) | 0;
+          case '*': return Math.imul(left, right);
+          case '/':
+          case '%':
+            if (right === 0) fail('Делить на ноль нельзя.', operator);
+            return (operator.value === '/' ? left / right : left % right) | 0;
+        }
+      }
+
+      function product() {
+        let value = operand();
+        while (['*', '/', '%'].includes(tokens[position].value)) {
+          const operator = tokens[position++];
+          value = arithmetic(value, operand(), operator);
+        }
+        return value;
+      }
+
+      function expression() {
+        let value = product();
+        while (['+', '-'].includes(tokens[position].value)) {
+          const operator = tokens[position++];
+          value = arithmetic(value, product(), operator);
+        }
+        return value;
+      }
+
+      function setVariable(name, type, token) {
+        expect('=');
+        const value = expression();
+        expect(';');
+        if (typeof value !== (type === 'int' ? 'number' : 'string')) fail(`Значение переменной «${name}» должно иметь тип ${type}.`, token);
+        variables.set(name, { type, value });
+      }
+
+      function statement() {
+        const start = tokens[position];
+        if (take('System')) {
+          for (const part of ['.', 'out', '.', 'println', '(']) expect(part);
+          const value = tokens[position].value === ')' ? '' : expression();
+          expect(')');
+          expect(';');
+          lines.push(String(value));
+        } else if (take('int') || take('String')) {
+          const name = identifier();
+          if (variables.has(name)) fail(`Переменная «${name}» уже объявлена.`, start);
+          setVariable(name, start.value, start);
+        } else if (variables.has(start.value)) {
+          position++;
+          setVariable(start.value, variables.get(start.value).type, start);
+        } else {
+          fail('Используй System.out.println, int или String.', start);
+        }
+      }
+
+      const publicClass = take('public');
+      const inMain = publicClass || tokens[position].value === 'class';
+      if (inMain) {
+        for (const part of ['class', 'Main', '{', 'public', 'static', 'void', 'main', '(', 'String', '[', ']']) expect(part);
+        identifier();
+        expect(')');
+        expect('{');
+      }
+      while (tokens[position].value && !(inMain && tokens[position].value === '}')) statement();
+      if (inMain) {
+        expect('}');
+        expect('}');
+      }
+      if (tokens[position].value) fail('После класса Main есть лишний код.');
+      return lines;
+    }
+
+    const editor = document.querySelector('#java-code');
+    const gutter = document.querySelector('#gutter');
+    const output = document.querySelector('#output');
+    const task = document.querySelector('#task');
+    const exampleButtons = document.querySelectorAll('.example');
+
+    function updateGutter() {
+      const lineCount = (editor.value || editor.placeholder).split('\n').length;
+      gutter.textContent = Array.from({ length: lineCount }, (_, index) => index + 1).join('\n');
+      gutter.scrollTop = editor.scrollTop;
+    }
+
+    function showOutput(message, state) {
+      output.textContent = message;
+      output.dataset.state = state;
+    }
+
+    function runEditor() {
+      if (!editor.value.trim()) {
+        showOutput('Введи код в поле. Можно начать с бледного примера.', 'error');
+        editor.focus();
+        return;
+      }
+      try {
+        const lines = runJava(editor.value);
+        const result = lines.length ? `${lines.join('\n')}\n` : 'Код выполнен. Команд вывода нет.';
+        showOutput(result, 'success');
+      } catch (error) {
+        showOutput(error instanceof RangeError ? 'Слишком много вложенных выражений.' : error.message, 'error');
+      }
+    }
+
+    for (const button of exampleButtons) {
+      button.addEventListener('click', () => {
+        for (const other of exampleButtons) other.setAttribute('aria-pressed', String(other === button));
+        const example = examples[button.dataset.example];
+        editor.placeholder = example.code;
+        task.textContent = example.task;
+        updateGutter();
+      });
+    }
+
+    editor.addEventListener('input', updateGutter);
+    editor.addEventListener('scroll', () => { gutter.scrollTop = editor.scrollTop; });
+    editor.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        runEditor();
+      }
+    });
+    document.querySelector('#run').addEventListener('click', runEditor);
+    document.querySelector('#clear').addEventListener('click', () => {
+      editor.value = '';
+      showOutput('Здесь появится вывод программы.', 'idle');
+      updateGutter();
+      editor.focus();
+    });
+
+    editor.placeholder = examples.hello.code;
+    updateGutter();
+  </script>
+</body>
+</html>
