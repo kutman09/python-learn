@@ -9,6 +9,7 @@ import { lesson7 } from './lesson-7-oop';
 import { lesson8 } from './lesson-8-drf';
 import { lesson9 } from './lesson-9-drf';
 import { lesson10 } from './lesson-10-drf';
+import { lesson11 } from './lesson-11-drf';
 
 export const lessonsList = [
   {
@@ -80,6 +81,13 @@ export const lessonsList = [
     title: { ru: 'Занятие 10: Django REST Framework — отзывы в Avito', ky: '10-сабак: Django REST Framework — Avito ичиндеги пикирлер' },
     description: { ru: 'Продолжение занятия 9: отзывы с оценкой и фото, ReviewSerializer, ModelViewSet, DefaultRouter, админка, миграции и проверка API.', ky: '9-сабактын уландысы: баасы жана сүрөтү бар пикирлер, ReviewSerializer, ModelViewSet, DefaultRouter, админка, миграциялар жана API текшерүү.' },
     available: true,
+  },
+  {
+    id: 'l11',
+    slug: 'lesson-11-drf',
+    title: lesson11.title,
+    description: lesson11.description,
+    available: true,
   }
 ];
 
@@ -94,5 +102,6 @@ export const getLessonBySlug = (slug: string): LessonContent | undefined => {
   if (slug === 'lesson-8-drf') return lesson8;
   if (slug === 'lesson-9-drf') return lesson9;
   if (slug === 'lesson-10-drf') return lesson10;
+  if (slug === 'lesson-11-drf') return lesson11;
   return undefined;
 };
