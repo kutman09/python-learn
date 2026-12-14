@@ -21,7 +21,17 @@ function topic(
   };
 }
 
-const install = code('python -m pip install django-filter drf-spectacular');
+const install = code(`
+python -m pip install django-filter
+python -m pip install django-rest-swagger
+python -m pip install drf-yasg
+`);
+
+const installedApps = code(`
+'django_filters',
+'rest_framework_swagger',
+'drf_yasg',
+`);
 
 const globalPagination = code(`
 REST_FRAMEWORK = {
@@ -209,45 +219,34 @@ class ReviewViewSet(viewsets.ModelViewSet):
         return [IsAdminUser()]
 `);
 
-const schemaSettings = code(`
-REST_FRAMEWORK = {
-    'DEFAULT_PAGINATION_CLASS':
-        'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 10,
-    'DEFAULT_SCHEMA_CLASS':
-        'drf_spectacular.openapi.AutoSchema',
-}
-
-SPECTACULAR_SETTINGS = {
-    'TITLE': 'Avito API',
-    'VERSION': '1.0.0',
-    'COMPONENT_SPLIT_REQUEST': True,
-}
-`);
-
 const rootUrls = code(`
 from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from drf_spectacular.views import (
-    SpectacularAPIView, SpectacularSwaggerView,
+from drf_yasg import openapi
+from drf_yasg.views import get_schema_view
+from rest_framework import permissions
+
+schema_view = get_schema_view(
+    openapi.Info(title="Avito", default_version='v1'),
+    public=True,
+    permission_classes=(permissions.AllowAny,),
 )
 
 urlpatterns = [
+    path(
+        'docs/',
+        schema_view.with_ui('swagger', cache_timeout=0),
+        name='schema-swagger-ui',
+    ),
     path(
         'api-auth/',
         include('rest_framework.urls', namespace='rest_framework'),
     ),
 ] + i18n_patterns(
     path('admin/', admin.site.urls),
-    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
-    path(
-        'api/docs/',
-        SpectacularSwaggerView.as_view(url_name='schema'),
-        name='swagger-ui',
-    ),
     path('api/', include('avito_app.urls')),
 ) + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 `);
@@ -271,21 +270,21 @@ export const lesson11: LessonContent = {
       `
         <p>В занятии 10 мы добавили отзывы о товарах. Теперь будем отдавать данные частями, искать нужные записи, задавать права доступа и смотреть адреса API в Swagger.</p>
         <h3>Готовим проект</h3>
-        <p>Активируйте прежнее виртуальное окружение. Откройте терминал рядом с <code>manage.py</code> и установите две библиотеки:</p>
+        <p>Активируйте прежнее виртуальное окружение. Откройте терминал рядом с <code>manage.py</code> и выполните команды:</p>
         ${install}
-        <p>В <code>mysite/settings.py</code> добавьте две строки внутрь существующего списка <code>INSTALLED_APPS</code>:</p>
-        ${code("'django_filters',\n'drf_spectacular',")}
-        <p><code>django-filter</code> обрабатывает фильтры из адреса запроса. <code>drf-spectacular</code> создаёт схему OpenAPI, которую показывает Swagger UI. Для проверки прав используем существующие аккаунты Django.</p>
+        <p>В <code>mysite/settings.py</code> добавьте эти строки в существующий список <code>INSTALLED_APPS</code>:</p>
+        ${installedApps}
+        <p><code>django-filter</code> обрабатывает параметры фильтрации, а <code>drf-yasg</code> создаёт схему Swagger 2.0 и открывает Swagger UI. <code>django-rest-swagger</code> из примера — устаревший пакет. Для маршрута <code>/docs/</code> он необязателен, поэтому его установку и строку <code>rest_framework_swagger</code> можно пропустить. Для проверки прав используем существующие аккаунты Django.</p>
         <p>В примерах файлы приложения лежат в <code>avito_app</code>. Если вы продолжаете проект с папкой <code>lalafo_app</code>, используйте её в каждом шаге и оставьте <code>include('lalafo_app.urls')</code> в главном <code>urls.py</code>.</p>
       `,
       `
         <p>10-сабакта товарларга пикирлерди кошконбуз. Эми маалыматты бөлүп беребиз, керектүү жазууларды издейбиз, кирүү укуктарын аныктайбыз жана API даректерин Swagger аркылуу көрөбүз.</p>
         <h3>Долбоорду даярдайбыз</h3>
-        <p>Мурдагы виртуалдык чөйрөнү иштетиңиз. Терминалды <code>manage.py</code> турган папкада ачып, эки китепкананы орнотуңуз:</p>
+        <p>Мурдагы виртуалдык чөйрөнү иштетиңиз. Терминалды <code>manage.py</code> турган папкада ачып, буйруктарды аткарыңыз:</p>
         ${install}
-        <p><code>mysite/settings.py</code> ичиндеги <code>INSTALLED_APPS</code> тизмесине эки сап кошуңуз:</p>
-        ${code("'django_filters',\n'drf_spectacular',")}
-        <p><code>django-filter</code> суроонун дарегиндеги чыпкаларды иштетет. <code>drf-spectacular</code> Swagger UI көрсөтө турган OpenAPI схемасын түзөт. Уруксаттарды текшерүү үчүн Django'догу даяр аккаунттарды колдонобуз.</p>
+        <p><code>mysite/settings.py</code> ичиндеги <code>INSTALLED_APPS</code> тизмесине ушул саптарды кошуңуз:</p>
+        ${installedApps}
+        <p><code>django-filter</code> чыпканын параметрлерин иштетет, ал эми <code>drf-yasg</code> Swagger 2.0 схемасын түзүп, Swagger UI барагын ачат. Мисалдагы <code>django-rest-swagger</code> — эски пакет. Ал <code>/docs/</code> үчүн милдеттүү эмес. Аны орнотуучу буйрукту жана <code>rest_framework_swagger</code> сабын өткөрүп жиберсеңиз болот. Уруксаттарды текшерүүгө Django'догу даяр аккаунттарды колдонобуз.</p>
         <p>Мисалдарда тиркеменин файлдары <code>avito_app</code> папкасында. Сизде <code>lalafo_app</code> болсо, ар бир кадамда ошол папканы колдонуңуз жана башкы <code>urls.py</code> ичинде <code>include('lalafo_app.urls')</code> калтырыңыз.</p>
       `,
     ),
@@ -443,24 +442,22 @@ export const lesson11: LessonContent = {
       'Шаг 7: Swagger и вход через Django',
       '7-кадам: Swagger жана Django аркылуу кирүү',
       `
-        <p><strong>Swagger UI</strong> показывает маршруты, параметры и ответы API. Схема OpenAPI описывает эти данные, а Swagger выводит их в браузере.</p>
+        <p><strong>Swagger UI</strong> показывает маршруты, параметры и ответы API в браузере. <code>drf-yasg</code> строит для него схему OpenAPI 2.0.</p>
         <h3>Настраиваем схему в mysite/settings.py</h3>
-        <p>Добавьте <code>DEFAULT_SCHEMA_CLASS</code> в прежний словарь <code>REST_FRAMEWORK</code> и допишите <code>SPECTACULAR_SETTINGS</code> ниже. Пагинация остаётся в том же словаре:</p>
-        ${schemaSettings}
-        <p><code>COMPONENT_SPLIT_REQUEST</code> помогает описать фото отдельно для запроса и ответа. При загрузке передаётся файл, в ответе приходит ссылка.</p>
+        <p>Проверьте, что <code>drf_yasg</code> добавлен в <code>INSTALLED_APPS</code> на первом шаге. Если вы уже проходили прежнюю версию урока, уберите из настроек <code>drf_spectacular</code>, ключ <code>DEFAULT_SCHEMA_CLASS</code> с его <code>AutoSchema</code> и блок <code>SPECTACULAR_SETTINGS</code>. Ключи пагинации в <code>REST_FRAMEWORK</code> сохраните.</p>
         <h3>Добавляем адреса в главный mysite/urls.py</h3>
         ${rootUrls}
+        <p><code>get_schema_view</code> задаёт название <strong>Avito</strong> и версию <code>v1</code>. <code>with_ui('swagger')</code> подключает интерфейс по <code>/docs/</code> без языкового префикса. <code>AllowAny</code> открывает документацию гостям. Права самих запросов по-прежнему определяются в <code>views.py</code>.</p>
         <p><code>api-auth/</code> добавляет готовые вход и выход для браузерного интерфейса DRF. Войдите существующим Django-пользователем. Обычный аккаунт для проверки можно создать в админке, оставив <code>is_staff</code> выключенным. Для проверки сотрудника подойдёт прежний суперпользователь.</p>
         <p>Если приложение называется <code>lalafo_app</code>, сохраните его имя в строке <code>include</code>. Раздача медиа остаётся снаружи <code>i18n_patterns</code>.</p>
       `,
       `
-        <p><strong>Swagger UI</strong> API даректерин, параметрлерин жана жоопторун көрсөтөт. OpenAPI схемасы бул маалыматты сүрөттөйт, Swagger аны браузерде чыгарат.</p>
+        <p><strong>Swagger UI</strong> API даректерин, параметрлерин жана жоопторун браузерде көрсөтөт. <code>drf-yasg</code> ага OpenAPI 2.0 схемасын түзөт.</p>
         <h3>mysite/settings.py ичинде схеманы жөндөйбүз</h3>
-        <p>Мурдагы <code>REST_FRAMEWORK</code> сөздүгүнө <code>DEFAULT_SCHEMA_CLASS</code> кошуп, астына <code>SPECTACULAR_SETTINGS</code> жазыңыз. Барактоо ошол эле сөздүктө калат:</p>
-        ${schemaSettings}
-        <p><code>COMPONENT_SPLIT_REQUEST</code> сүрөттү суроо жана жооп үчүн өзүнчө сүрөттөөгө жардам берет. Жүктөөдө файл жөнөтүлөт, жоопто шилтеме келет.</p>
+        <p>Биринчи кадамда <code>drf_yasg</code> <code>INSTALLED_APPS</code> тизмесине кошулганын текшериңиз. Сабактын эски нускасын аткарган болсоңуз, жөндөөлөрдөн <code>drf_spectacular</code>, анын <code>AutoSchema</code> классын көрсөткөн <code>DEFAULT_SCHEMA_CLASS</code> ачкычын жана <code>SPECTACULAR_SETTINGS</code> блогун алып салыңыз. <code>REST_FRAMEWORK</code> ичиндеги барактоо жөндөөлөрүн калтырыңыз.</p>
         <h3>Башкы mysite/urls.py файлына даректерди кошобуз</h3>
         ${rootUrls}
+        <p><code>get_schema_view</code> <strong>Avito</strong> атын жана <code>v1</code> нускасын көрсөтөт. <code>with_ui('swagger')</code> интерфейсти тил префикси жок <code>/docs/</code> дарегине туташтырат. <code>AllowAny</code> документти конокторго да ачат. Суроолордун өзүнө уруксат <code>views.py</code> ичинде аныкталат.</p>
         <p><code>api-auth/</code> DRF'тин браузер барагына даяр кирүү жана чыгуу мүмкүнчүлүгүн кошот. Мурдагы Django аккаунту менен кириңиз. Текшерүү үчүн кадимки аккаунтту админкадан түзүп, <code>is_staff</code> белгисин өчүк калтырсаңыз болот. Кызматкер катары мурдагы суперколдонуучу жарайт.</p>
         <p>Тиркеменин аты <code>lalafo_app</code> болсо, <code>include</code> сабында ошол ат калат. Медиа файлдарды берүү <code>i18n_patterns</code> сыртында калат.</p>
       `,
@@ -471,7 +468,8 @@ export const lesson11: LessonContent = {
       '8-кадам: Swagger жана пикирлерге уруксатты текшеребиз',
       `
         <h3>Смотрим ответ в Swagger</h3>
-        <p>Запустите <code>python manage.py runserver</code>. Откройте <a href="http://127.0.0.1:8000/ru/api/docs/" target="_blank" rel="noopener noreferrer">/ru/api/docs/</a>. В списке найдите <strong>GET /ru/api/products/</strong>. Нажмите <strong>Try it out</strong>, введите <code>1</code> в поле <code>page</code>, укажите нижнюю границу цены в поле <code>price__gte</code> и нажмите <strong>Execute</strong>. В ответе будут <code>count</code> и <code>results</code>. Схема для этой страницы находится по адресу <code>/ru/api/schema/</code>.</p>
+        <p>Запустите <code>python manage.py runserver</code>. Откройте <a href="http://127.0.0.1:8000/docs/" target="_blank" rel="noopener noreferrer">/docs/</a>. Найдите <strong>GET /products/</strong>. Swagger показывает общий префикс отдельно, например <code>/ky/api</code>, если выбран кыргызский язык. Нажмите <strong>Try it out</strong>, введите <code>1</code> в поле <code>page</code> и <code>1000</code> в поле <code>price__gte</code>, затем нажмите <strong>Execute</strong>. В ответе будут <code>count</code> и <code>results</code>.</p>
+        <p>Схема доступна по <code>/docs/?format=openapi</code>. Если Swagger не показывает поля <code>django-filter</code>, проверьте фильтр напрямую, открыв <code>/ru/api/products/?price__gte=1000</code>.</p>
         <h3>Сравниваем права в браузерном API</h3>
         <p>Откройте <a href="http://127.0.0.1:8000/ru/api/review/" target="_blank" rel="noopener noreferrer">/ru/api/review/</a> в обычном браузере. Через <strong>Log in</strong> и <strong>Log out</strong> проверьте три варианта:</p>
         <ul>
@@ -483,7 +481,8 @@ export const lesson11: LessonContent = {
       `,
       `
         <h3>Swagger аркылуу жоопту көрөбүз</h3>
-        <p><code>python manage.py runserver</code> иштетиңиз. <a href="http://127.0.0.1:8000/ru/api/docs/" target="_blank" rel="noopener noreferrer">/ru/api/docs/</a> ачыңыз. Тизмеден <strong>GET /ru/api/products/</strong> табыңыз. <strong>Try it out</strong> басып, <code>page</code> талаасына <code>1</code> жазыңыз. <code>price__gte</code> маанисин коюп, <strong>Execute</strong> басыңыз. Жоопто <code>count</code> жана <code>results</code> чыгат. Бул барактын схемасы <code>/ru/api/schema/</code> дарегинде.</p>
+        <p><code>python manage.py runserver</code> иштетиңиз. <a href="http://127.0.0.1:8000/docs/" target="_blank" rel="noopener noreferrer">/docs/</a> ачыңыз. <strong>GET /products/</strong> суроосун табыңыз. Swagger жалпы префиксти өзүнчө көрсөтөт, мисалы кыргыз тили тандалса <code>/ky/api</code> болот. <strong>Try it out</strong> басып, <code>page</code> талаасына <code>1</code>, <code>price__gte</code> талаасына <code>1000</code> жазыңыз да, <strong>Execute</strong> басыңыз. Жоопто <code>count</code> жана <code>results</code> чыгат.</p>
+        <p>Схема <code>/docs/?format=openapi</code> дарегинде жеткиликтүү. Swagger <code>django-filter</code> талааларын көрсөтпөсө, <code>/ru/api/products/?price__gte=1000</code> дарегин ачып, чыпканы түз текшериңиз.</p>
         <h3>Браузердеги API аркылуу уруксаттарды салыштырабыз</h3>
         <p>Кадимки браузерде <a href="http://127.0.0.1:8000/ru/api/review/" target="_blank" rel="noopener noreferrer">/ru/api/review/</a> ачыңыз. <strong>Log in</strong> жана <strong>Log out</strong> аркылуу үч вариантты текшериңиз:</p>
         <ul>
@@ -509,8 +508,8 @@ export const lesson11: LessonContent = {
       ky: 'AllowAny, IsAuthenticated, IsAdminUser жана IsAuthenticatedOrReadOnly ар башка укуктарды берет. Биздин мисалда пикирлерди баары окуйт, Django кызматкерлери гана башкарат.',
     },
     {
-      ru: 'Swagger UI открывается по /ru/api/docs/. Для проверки входа подходят существующие Django-аккаунты.',
-      ky: 'Swagger UI /ru/api/docs/ дарегинде ачылат. Кирүүнү текшерүүгө мурдагы Django аккаунттары жарайт.',
+      ru: 'drf-yasg открывает Swagger UI по /docs/. Для проверки входа подходят существующие Django-аккаунты.',
+      ky: 'drf-yasg Swagger UI барагын /docs/ дарегинде ачат. Кирүүнү текшерүүгө мурдагы Django аккаунттары жарайт.',
     },
   ],
   test: [],
